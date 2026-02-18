@@ -1,0 +1,39 @@
+services:
+  db:
+    image: mariadb:10.11
+    container_name: db_coches
+    restart: always
+    environment:
+      MYSQL_DATABASE: concesionario
+      MYSQL_USER: usuario_examen
+      MYSQL_PASSWORD: password123
+      MYSQL_ROOT_PASSWORD: root_password
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - red_interna
+
+  web:
+    build: ./docker/web
+    container_name: web_coches
+    ports:
+      - "80:80"
+    environment:
+      DB_HOST: db
+      DB_NAME: concesionario
+      DB_USER: usuario_examen
+      DB_PASS: password123
+    volumes:
+      - ./docker/src:/var/www/html/
+    depends_on:
+      - db
+    networks:
+      - red_interna
+
+networks:
+  red_interna:
+    driver: bridge
+
+volumes:
+  db_data:
